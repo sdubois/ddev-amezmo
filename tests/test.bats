@@ -304,7 +304,7 @@ fi'
 
   run bash -c 'printf "%s\n" "y" | "$1" auth' _ "$HELPER"
   [ "$status" -eq 0 ]
-  grep -q 'environments update 3503 staging --trusted-ssh-ip 203.0.113.10 --yes --no-interaction --trusted-ssh-ip 198.51.100.10' "$BATS_TEST_TMPDIR/amezmo-cli.args"
+  grep -q 'environments update 3503 staging --ssh-enabled true --trusted-ssh-ip 203.0.113.10 --yes --no-interaction --trusted-ssh-ip 198.51.100.10 --output=json' "$BATS_TEST_TMPDIR/amezmo-cli.args"
   [[ "$output" == *"SSH connection succeeded"* ]]
 }
 

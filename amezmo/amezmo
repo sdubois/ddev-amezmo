@@ -200,7 +200,7 @@ update_trusted_ssh_ip() {
     die "Automatic SSH IP update was not approved; SSH access was not retried."
   fi
 
-  local -a update_args=(environments update "$AMEZMO_INSTANCE_ID" "$AMEZMO_ENVIRONMENT" --trusted-ssh-ip "$ip" --yes --no-interaction)
+  local -a update_args=(environments update "$AMEZMO_INSTANCE_ID" "$AMEZMO_ENVIRONMENT" --ssh-enabled true --trusted-ssh-ip "$ip" --yes --no-interaction)
   while IFS= read -r existing_ip; do
     [[ -n "$existing_ip" ]] || continue
     update_args+=(--trusted-ssh-ip "$existing_ip")
@@ -211,8 +211,14 @@ update_trusted_ssh_ip() {
     }
   ')
   printf 'Adding the current public IP to Amezmo trusted SSH IPs with amezmo-cli...\n' >&2
-  php "$cli_path" "${update_args[@]}" >/dev/null \
+  # Amezmo ignores trusted_ssh_ips unless ssh_enabled is sent too, and still returns success.
+  environment_json="$(php "$cli_path" "${update_args[@]}" --output=json)" \
     || die "Could not add the current public IP to Amezmo trusted SSH IPs with amezmo-cli."
+  printf '%s' "$environment_json" | php -r '
+    $data = json_decode(stream_get_contents(STDIN), true);
+    exit(in_array($argv[1], $data["trusted_ssh_ips"] ?? [], true) ? 0 : 1);
+  ' "$ip" \
+    || die "Amezmo accepted the update but did not save $ip as a trusted SSH IP. Add it in the Amezmo dashboard."
 }
 
 ssh_target() {

@@ -66,7 +66,7 @@ Use the SSH endpoint, application root, and persistent storage paths for that ex
 
 When upgrading a customized Drupal profile created by version 0.2.1 or earlier, remove `AMEZMO_DRUSH_ALIAS`. Add `AMEZMO_SITE_URI` only when you need to override Amezmo's default application URL. The add-on now runs Drush directly in the Amezmo application release and no longer reads a local Drush site-alias file.
 
-When `AMEZMO_AUTO_TRUST_SSH_IP=true` (the generated default), a failed SSH access check discovers the current public IP, reads the selected environment's existing trusted SSH IPs with the bundled `amezmo-cli`, and asks for confirmation before appending the current IP and retrying the connection. Set `AMEZMO_INSTANCE_ID` to the Amezmo instance ID for each profile. The CLI must have an API key configured (`AMEZMO_API_KEY` or its normal config file). Existing trusted IPs are preserved. Set the switch to `false` to disable this behavior.
+When `AMEZMO_AUTO_TRUST_SSH_IP=true` (the generated default), a failed SSH access check discovers the current public IP, reads the selected environment's existing trusted SSH IPs with the bundled `amezmo-cli`, and asks for confirmation before appending the current IP and retrying the connection. Set `AMEZMO_INSTANCE_ID` to the Amezmo instance ID for each profile. The CLI must have an API key configured (`AMEZMO_API_KEY` or its normal config file). Existing trusted IPs are preserved, and the update also enables SSH for that environment. The add-on confirms that Amezmo saved the IP before retrying. Set the switch to `false` to disable this behavior.
 
 ```bash
 ddev restart
@@ -117,7 +117,7 @@ Because `rsync` cannot transfer directly between two remote endpoints, file copi
 
 A production database may contain real users, sessions, credentials, queued mail, and notification state. Run the application's staging sanitization and cache-rebuild procedures after copying. The add-on does not alter copied application data automatically.
 
-The add-on also bundles the pinned `amezmo-cli` `v0.1.0-beta.1` release for Amezmo API operations:
+The add-on also bundles the pinned `amezmo-cli` `v0.1.0-beta.3` release for Amezmo API operations:
 
 ```bash
 ddev amezmo cli whoami
